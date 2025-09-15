@@ -1,6 +1,6 @@
 import 'package:todo_app/database/todo/todo_database.dart';
 
-abstract interface class TodosRepositoryI {
+abstract interface class TodoRepositoryI {
   // получить полный списсок туду
   Future<List<Todo>> fetchTodos();
 
