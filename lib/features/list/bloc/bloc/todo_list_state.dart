@@ -13,7 +13,6 @@ final class TodoLoadingState extends TodoListState {}
 
 final class TodoLoadedState extends TodoListState {
   final List<Todo> todos;
-
   const TodoLoadedState({required this.todos});
 
   @override

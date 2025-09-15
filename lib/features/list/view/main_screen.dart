@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:todo_app/features/list/bloc/bloc/todo_list_bloc.dart';
 
 class ListScreen extends StatefulWidget {
   const ListScreen({super.key});
@@ -11,35 +13,94 @@ class _ListScreenState extends State<ListScreen> {
   bool isChecked = false;
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: ListView.builder(
-        itemCount: 10,
-        itemBuilder: (context, item) {
-          return Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: TodoNode(text: "asd"),
-          );
-        },
+  void initState() {
+    super.initState();
+    context.read<TodoListBloc>().add(LoadTodoEvent());
+  }
+
+  void _showDialog() {
+    final controller = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: Text('Новая задача'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: InputDecoration(hintText: 'Введите название'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text('Отмена'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              final text = controller.text.trim();
+              if (text.isNotEmpty) {
+                context.read<TodoListBloc>().add(AddTodoEvent(text: text));
+              }
+              Navigator.pop(context);
+            },
+            child: const Text('Добавить'),
+          ),
+        ],
       ),
     );
   }
-}
-
-class TodoNode extends StatelessWidget {
-  String text;
-  TodoNode({super.key, required this.text});
 
   @override
   Widget build(BuildContext context) {
-    bool isChecked = false;
-
-    return Row(
-      children: [
-        Text(text, style: TextStyle(color: Colors.black, fontSize: 20)),
-        Spacer(),
-        Checkbox(value: isChecked, onChanged: (value) => null),
-      ],
+    return Scaffold(
+      appBar: AppBar(title: Text('Список задач'), centerTitle: true),
+      body: BlocBuilder<TodoListBloc, TodoListState>(
+        builder: (context, state) {
+          if (state is TodoListInitialState ||
+              (state is TodoLoadedState && state.todos.isEmpty)) {
+            return Center(child: Text('Добавьте тудушку'));
+          }
+          if (state is TodoErrorState) {
+            return Center(child: Text('Ошибка: ${state.message}'));
+          }
+          if (state is TodoLoadingState) {
+            return Center(child: CircularProgressIndicator());
+          }
+          if (state is TodoLoadedState) {
+            return ListView.builder(
+              itemCount: state.todos.length,
+              itemBuilder: (context, index) {
+                final todo = state.todos[index];
+                return ListTile(
+                  title: Text(todo.title),
+                  leading: Checkbox(
+                    value: todo.isDone,
+                    onChanged: (_) {
+                      context.read<TodoListBloc>().add(
+                        ToggleTodoEvent(index: index),
+                      );
+                    },
+                  ),
+                  trailing: IconButton(
+                    onPressed: () {
+                      context.read<TodoListBloc>().add(
+                        DeleteTodoEvent(index: index),
+                      );
+                    },
+                    icon: const Icon(Icons.delete),
+                  ),
+                );
+              },
+            );
+          }
+          return const SizedBox.shrink();
+        },
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _showDialog,
+        tooltip: 'Добавить задачу',
+        child: const Icon(Icons.add),
+      ),
     );
   }
 }

@@ -14,6 +14,7 @@ class TodoListBloc extends Bloc<TodoListEvent, TodoListState> {
       super(TodoListInitialState()) {
     on<LoadTodoEvent>((event, emit) async {
       try {
+        emit(TodoLoadingState());
         final todos = await todoRepository.fetchTodos();
         emit(TodoLoadedState(todos: todos));
       } catch (e) {
@@ -27,6 +28,19 @@ class TodoListBloc extends Bloc<TodoListEvent, TodoListState> {
         await _todoRepository.toggleTodo(todo);
         add(LoadTodoEvent());
       }
+    });
+    on<DeleteTodoEvent>((event, emit) async {
+      final currentState = state;
+      if (currentState is TodoLoadedState) {
+        final todo = currentState.todos[event.index];
+        await _todoRepository.deleteTodo(todo.id);
+      }
+      add(LoadTodoEvent());
+    });
+
+    on<AddTodoEvent>((event, emit) async {
+      await _todoRepository.addTodo(event.text);
+      add(LoadTodoEvent());
     });
   }
 }

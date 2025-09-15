@@ -7,6 +7,15 @@ sealed class TodoListEvent extends Equatable {
   List<Object> get props => [];
 }
 
+class AddTodoEvent extends TodoListEvent {
+  final String text;
+
+  const AddTodoEvent({required this.text});
+
+  @override
+  List<Object> get props => super.props..add([text]);
+}
+
 class LoadTodoEvent extends TodoListEvent {}
 
 class ToggleTodoEvent extends TodoListEvent {

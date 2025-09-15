@@ -6,7 +6,7 @@ class TodoRepository implements TodoRepositoryI {
   TodoRepository(this.db);
 
   @override
-  Future<void> addTodo(String text) => db.getAllTodos();
+  Future<void> addTodo(String text) => db.insertTodos(text);
 
   @override
   Future<void> deleteTodo(int id) => db.deleteTodo(id);
