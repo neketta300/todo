@@ -1,0 +1,24 @@
+{
+
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "todo_app",
+            "request": "launch",
+            "type": "dart",
+            "program":  "lib/todo_app.dart"
+        },
+        {
+            "name": "todo_app (profile mode)",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "profile"
+        },
+        {
+            "name": "todo_app (release mode)",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "release"
+        }
+    ]
+}
