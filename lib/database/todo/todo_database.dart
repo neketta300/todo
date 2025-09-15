@@ -29,6 +29,7 @@ class TodoDatabase extends _$TodoDatabase {
   Future<void> toggleTodo(Todo todo) =>
       update(todos).replace(todo.copyWith(isDone: !todo.isDone));
 
+  // удаление туду
   Future<void> deleteTodo(int id) =>
       (delete(todos)..where((tbl) => tbl.id.equals(id))).go();
 
